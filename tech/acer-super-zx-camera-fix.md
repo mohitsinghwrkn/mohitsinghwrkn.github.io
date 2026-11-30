@@ -1,3 +1,8 @@
+---
+layout: default
+title: How to Fix Acer Super ZX Back Camera & GPay QR Scanner Black Screen
+---
+
 # How to Fix Acer Super ZX Back Camera & GPay QR Scanner Black Screen
 
 Have you opened GPay to pay at a shop, only to see a completely black screen instead of the QR scanner? And when you open your phone's Camera app or Open Camera, it freezes on a black screen—even after restarting your phone?
