@@ -1,0 +1,10 @@
+title: Mohit Singh Rawat
+description: Hardware fixes, robotics, IoT builds, and practical tech notes.
+url: "https://mohitsinghwrkn.github.io"
+permalink: /:categories/:title/
+
+markdown: kramdown
+highlighter: rouge
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
