@@ -1,0 +1,352 @@
+/* ==========================================================================
+   NPDev's Cosmos — Flagship Landing Page & Quiz Portal Sheet
+   Minimal, pure, gallery-grade cosmos experience
+   ========================================================================== */
+
+body.cosmos-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#cosmosCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Whisper-quiet corner control */
+.cosmos-controls {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Centerpiece stage */
+.cosmos-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 720px;
+  min-height: 100dvh;
+  padding:
+    max(64px, env(safe-area-inset-top))
+    max(22px, env(safe-area-inset-right))
+    max(64px, env(safe-area-inset-bottom))
+    max(22px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Minimal orbital mark */
+.cosmos-emblem {
+  width: 68px;
+  height: 68px;
+  margin-bottom: 26px;
+  color: var(--accent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: stageRise 0.7s var(--ease-out) both;
+}
+
+.cosmos-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--accent-ring), transparent 68%);
+  pointer-events: none;
+}
+
+.cosmos-emblem svg {
+  width: 100%;
+  height: 100%;
+  animation: slowSpin 38s linear infinite;
+}
+
+/* Main flagship title — ONLY NPDev's Cosmos */
+.cosmos-title {
+  font-size: clamp(2.55rem, 9.2vw, 4.9rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--text);
+  margin-bottom: 34px;
+  animation: stageRise 0.75s var(--ease-out) 0.08s both;
+}
+
+.cosmos-title span {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--text) 35%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Portal trigger button */
+.portal-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+  animation: stageRise 0.8s var(--ease-out) 0.16s both;
+  transition: transform 0.18s var(--ease-out), border-color 0.18s, background-color 0.18s, box-shadow 0.2s;
+}
+
+.portal-btn .portal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.portal-btn .portal-arrow {
+  color: var(--accent);
+  font-size: 1.05rem;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.portal-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .portal-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px var(--accent-ring);
+  }
+  .portal-btn:hover .portal-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* ==========================================================================
+   Quiz Portal Overlay (behind the button: Junior & Senior options)
+   ========================================================================== */
+.portal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s var(--ease-out), visibility 0.24s;
+}
+
+.portal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.portal-dialog {
+  width: 100%;
+  max-width: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px 20px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.26s var(--ease-out);
+}
+
+.portal-backdrop.open .portal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.portal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.portal-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.portal-head h2 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 460px) {
+  .portal-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.portal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  text-align: left;
+  transition: border-color 0.16s, background-color 0.16s, transform 0.14s var(--ease-out);
+}
+
+.portal-card:active {
+  transform: scale(0.985);
+}
+
+.portal-card.is-soon {
+  opacity: 0.78;
+}
+
+.portal-badge {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.portal-card.is-soon .portal-badge {
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.portal-card h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.portal-card p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.44;
+  flex: 1;
+}
+
+.portal-go {
+  margin-top: 6px;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.portal-card.is-soon .portal-go {
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .portal-card:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+    transform: translateY(-2px);
+  }
+}
+
+.portal-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.portal-hub-link {
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.14s;
+}
+
+@media (hover: hover) {
+  .portal-hub-link:hover {
+    color: var(--accent);
+  }
+}
+
+/* 404 minimal page reuse */
+.nf-text {
+  color: var(--muted);
+  font-size: 0.98rem;
+  margin-top: -18px;
+  margin-bottom: 28px;
+}
+
+@keyframes stageRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes portalPulse {
+  0%, 100% { box-shadow: 0 0 0 4px var(--accent-ring); }
+  50% { box-shadow: 0 0 0 7px transparent; }
+}
+
+.portal-btn .portal-dot {
+  animation: portalPulse 3.2s ease-in-out infinite;
+}

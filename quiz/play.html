@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4058c0" />
+  <title>Practice — NPDev's Cosmos</title>
+  <meta name="description" content="Interactive space science quiz with instant explanations and device-saved progress." />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("space_explorers_theme_v1");
+        if (t !== "dark" && t !== "light") {
+          t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css?v=20261225b" />
+  <link rel="stylesheet" href="../css/quiz.css?v=20261225b" />
+</head>
+<body class="quiz-body">
+  <main class="page-main">
+    <!-- Empty / Coming Soon / Error State -->
+    <section id="emptyScreen" class="card empty-state card-enter hidden">
+      <h2 id="emptyTitle" style="margin-bottom:8px;color:var(--text);">Coming Soon</h2>
+      <p id="emptyText" style="margin-bottom:18px;">Practice questions for this group are being prepared.</p>
+      <div class="stack" style="max-width:260px;margin:0 auto;">
+        <a href="play.html?track=junior" class="btn btn-primary">Open Junior Quiz</a>
+        <a href="../index.html" class="btn btn-secondary">&larr; NPDev's Cosmos</a>
+      </div>
+    </section>
+
+    <!-- Topic Selection Screen -->
+    <section id="homeScreen" class="card card-enter hidden">
+      <div style="margin-bottom:16px;">
+        <span id="trackBadge" class="track-badge">Category</span>
+        <h1 id="trackTitle" style="font-size:1.38rem;font-weight:800;margin-top:9px;letter-spacing:-0.02em;">Space Quiz</h1>
+      </div>
+
+      <div class="section-label">Choose a topic</div>
+      <div id="topicList" class="topics"></div>
+
+      <div class="stack">
+        <button id="startBtn" class="btn btn-primary" type="button">Start Practice</button>
+        <button id="resumeBtn" class="btn btn-secondary hidden" type="button"></button>
+        <button id="retryMissedHome" class="btn btn-missed hidden" type="button"></button>
+      </div>
+
+      <div class="stats-bar">
+        <span id="statsText">Learned: 0 / 0</span>
+        <button id="resetBtn" class="link-btn" type="button">Reset progress</button>
+      </div>
+    </section>
+
+    <!-- Active Quiz Screen -->
+    <section id="quizScreen" class="quiz-screen-pad hidden">
+      <div class="quiz-meta">
+        <button id="quitBtn" class="back-btn" type="button">&larr; Topics</button>
+        <span id="progressText">1 / 0</span>
+        <span id="liveScore">Score: 0</span>
+      </div>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="questionCard" class="card">
+        <span id="questionTopic" class="topic-tag">Topic</span>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsList" class="options"></div>
+        <div id="explainBox" class="explain-box hidden"></div>
+      </div>
+
+      <div id="nextWrap" class="next-wrap floating hidden">
+        <button id="nextBtn" class="btn btn-primary" type="button">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- Summary Screen -->
+    <section id="summaryScreen" class="card card-enter hidden">
+      <div class="summary-score">
+        <div id="summaryScore" class="score-big">0 / 0</div>
+        <div id="summaryPct" class="score-pct">0%</div>
+        <div id="summaryMsg" class="score-msg"></div>
+      </div>
+
+      <div class="stack">
+        <button id="retrySessionMissedBtn" class="btn btn-missed hidden" type="button">Practice Missed</button>
+        <button id="playAgainBtn" class="btn btn-primary" type="button">Start Again</button>
+        <button id="goHomeBtn" class="btn btn-secondary" type="button">Choose Topic</button>
+      </div>
+
+      <div id="reviewWrap" class="hidden" style="margin-top:16px;">
+        <div class="section-label">Review Missed Answers</div>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+    </section>
+
+    <p class="kbd-hint">Keyboard: Press 1–4 to answer &middot; Press Enter for Next</p>
+  </main>
+
+  <script src="../js/theme.js?v=20261225b"></script>
+  <script src="registry.js?v=20261225b"></script>
+  <script src="../js/shell.js?v=20261225b"></script>
+  <script src="engine.js?v=20261225b"></script>
+</body>
+</html>
