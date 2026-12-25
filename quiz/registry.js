@@ -4,7 +4,7 @@
    Bump `version` whenever updating questions/CSS to refresh cached phones.
    ========================================================================== */
 window.QUIZ_REGISTRY = {
-  version: "20261225c",
+  version: "20261225d",
   brand: "npdev's Cosmos",
   wingTitle: "Quiz Wing",
   defaultTrack: "junior",
