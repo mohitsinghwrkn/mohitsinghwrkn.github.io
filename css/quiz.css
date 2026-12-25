@@ -1,14 +1,16 @@
 /* ==========================================================================
-   NPDev's Cosmos — Quiz Wing Stylesheet
-   Locked shared header, footer, typography, cards, buttons & subtle animations
+   npdev's Cosmos — Quiz Wing Stylesheet
+   Mobile-first UX, natural bottom footer (hidden while answering),
+   and inline Next button directly beneath the explanation.
    ========================================================================== */
 
 body.quiz-body {
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
 }
 
-/* Faint static starfield in dark mode for calm observatory feel */
+/* Faint static starfield in dark mode only */
 body.quiz-body::before {
   content: "";
   position: fixed;
@@ -32,7 +34,7 @@ body.quiz-body::before {
   opacity: 0.44;
 }
 
-/* Shared Quiz Wing Header — identical height & width on every quiz page */
+/* Shared Quiz Wing Header — clean & responsive down to 320px */
 .site-header {
   height: var(--header-h);
   background: var(--header-bg);
@@ -63,7 +65,7 @@ body.quiz-body::before {
   color: var(--text);
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -94,6 +96,10 @@ body.quiz-body::before {
   white-space: nowrap;
 }
 
+.brand-short {
+  display: none;
+}
+
 .brand-sub {
   font-size: 0.71rem;
   color: var(--muted);
@@ -105,7 +111,7 @@ body.quiz-body::before {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -117,10 +123,10 @@ body.quiz-body::before {
 
 .nav-pill {
   text-decoration: none;
-  font-size: 0.79rem;
+  font-size: 0.81rem;
   font-weight: 700;
   color: var(--muted);
-  padding: 6px 9px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid transparent;
   transition: background-color 0.16s, color 0.16s, border-color 0.16s;
@@ -132,14 +138,11 @@ body.quiz-body::before {
   border-color: var(--border-strong);
 }
 
-.brand-short { display: none; }
-
 @media (max-width: 520px) {
-  .nav-hub { display: none; }
   .brand-sub { display: none; }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 389px) {
   .brand-full { display: none; }
   .brand-short { display: inline; }
   .brand-title { font-size: 0.9rem; }
@@ -147,32 +150,39 @@ body.quiz-body::before {
   .header-inner { gap: 6px; }
   .header-right { gap: 4px; }
   .header-nav { gap: 2px; }
-  .nav-pill { padding: 5px 8px; font-size: 0.76rem; }
-  .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
+  .nav-pill { padding: 5px 8px; font-size: 0.77rem; }
+  .icon-btn { width: 33px; height: 33px; border-radius: 9px; }
 }
 
-@media (max-width: 340px) {
-  .brand-short { display: none; }
-}
-
+/* Main grows to push static footer naturally to the very bottom */
 .page-main {
   position: relative;
   z-index: 1;
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 20px max(14px, env(safe-area-inset-right)) 36px max(14px, env(safe-area-inset-left));
+  padding:
+    16px
+    max(12px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
 }
 
+/* Footer: strictly static at very bottom of document — NEVER stuck/fixed on screen */
 .site-footer {
-  position: relative;
+  position: static;
+  margin-top: auto;
   z-index: 1;
   border-top: 1px solid var(--border);
   background: var(--surface);
-  padding: 15px max(14px, env(safe-area-inset-right)) max(15px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding:
+    14px
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   color: var(--muted);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
@@ -180,7 +190,17 @@ body.quiz-body::before {
 .site-footer a {
   color: var(--accent);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+/* Hide footer completely whenever the student enters the active quiz */
+body.in-quiz .site-footer {
+  display: none;
+}
+
+/* Extra bottom breathing room inside active quiz so user can scroll comfortably */
+body.in-quiz .page-main {
+  padding-bottom: max(40px, env(safe-area-inset-bottom));
 }
 
 /* Cards */
@@ -188,73 +208,22 @@ body.quiz-body::before {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 22px 19px;
+  padding: 20px 16px;
   box-shadow: var(--shadow-md);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.card-enter {
-  animation: cardIn 0.26s var(--ease-out) both;
-}
-
-.hero {
-  margin-bottom: 14px;
-}
-
-.hero-eyebrow {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 4px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-}
-
-.hero h1 {
-  font-size: clamp(1.36rem, 5vw, 1.62rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.22;
-  margin-bottom: 6px;
-}
-
-.hero p {
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-.track-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
 @media (min-width: 520px) {
-  .track-grid { grid-template-columns: 1fr 1fr; }
+  .page-main { padding: 22px 16px 36px; }
+  .card { padding: 24px 22px; }
 }
 
-.track-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-decoration: none;
-  color: var(--text);
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  padding: 19px 17px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.16s, transform 0.14s var(--ease-out), background-color 0.25s;
+.card-enter {
+  animation: cardIn 0.24s var(--ease-out) both;
 }
-
-.track-card.muted-card { opacity: 0.8; }
 
 .track-badge {
-  align-self: flex-start;
+  display: inline-block;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -265,17 +234,7 @@ body.quiz-body::before {
   border-radius: 6px;
 }
 
-.track-badge.soon {
-  color: var(--muted);
-  background: var(--surface-soft);
-}
-
-.track-card h2 { font-size: 1.14rem; font-weight: 800; letter-spacing: -0.015em; }
-.track-card p { font-size: 0.89rem; color: var(--muted); flex: 1; }
-.track-cta { margin-top: 6px; font-size: 0.9rem; font-weight: 700; color: var(--accent); }
-.track-cta.soon { color: var(--muted); }
-
-/* Quiz controls */
+/* Topic picker & buttons */
 .section-label {
   font-size: 0.75rem;
   font-weight: 700;
@@ -296,10 +255,10 @@ body.quiz-body::before {
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.89rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  min-height: 41px;
-  padding: 7px 13px;
+  min-height: 40px;
+  padding: 7px 12px;
   border-radius: 999px;
   cursor: pointer;
   display: inline-flex;
@@ -376,6 +335,7 @@ body.quiz-body::before {
   padding: 4px 2px;
 }
 
+/* Active quiz header strip */
 .quiz-meta {
   display: flex;
   justify-content: space-between;
@@ -406,7 +366,7 @@ body.quiz-body::before {
   background: var(--surface-soft);
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   border: 1px solid var(--border);
 }
 
@@ -428,14 +388,14 @@ body.quiz-body::before {
   background: var(--accent-soft);
   padding: 4px 9px;
   border-radius: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .question-text {
-  font-size: clamp(1.08rem, 4.4vw, 1.21rem);
+  font-size: clamp(1.06rem, 4.4vw, 1.2rem);
   font-weight: 700;
-  line-height: 1.44;
-  margin-bottom: 18px;
+  line-height: 1.42;
+  margin-bottom: 16px;
   letter-spacing: -0.01em;
   overflow-wrap: break-word;
 }
@@ -451,13 +411,13 @@ body.quiz-body::before {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 54px;
+  min-height: 52px;
   text-align: left;
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  font-size: 0.99rem;
+  padding: 11px 13px;
+  font-size: 0.98rem;
   font-weight: 500;
   color: var(--text);
   cursor: pointer;
@@ -501,45 +461,29 @@ body.quiz-body::before {
 .opt-btn:disabled { cursor: default; opacity: 1; }
 
 .explain-box {
-  margin-top: 16px;
-  padding: 14px 15px;
+  margin-top: 14px;
+  padding: 13px 14px;
   border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: 0.94rem;
+  line-height: 1.48;
   border: 1.5px solid var(--border);
   background: var(--surface-soft);
-  animation: cardIn 0.24s var(--ease-out) both;
+  animation: cardIn 0.22s var(--ease-out) both;
 }
 
 .explain-box.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 .explain-box.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
-.explain-box strong { display: block; margin-bottom: 3px; font-size: 0.95rem; }
+.explain-box strong { display: block; margin-bottom: 3px; font-size: 0.94rem; }
 .explain-box span { color: var(--text); }
 
-.next-wrap { margin-top: 16px; }
-
-@media (max-width: 600px) {
-  .card { padding: 19px 16px; }
-  .quiz-screen-pad { padding-bottom: 84px; }
-  .next-wrap.floating {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    background: var(--sticky-bar-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-top: 1px solid var(--border);
-    z-index: 35;
-  }
-  .next-wrap.floating .btn { max-width: var(--max-w); margin: 0 auto; display: flex; }
+/* Next button sits right below the explanation inside the card — NEVER floating/sticky */
+.next-wrap {
+  margin-top: 12px;
+  animation: cardIn 0.22s var(--ease-out) both;
 }
 
 @media (hover: hover) {
   .nav-pill:hover { background: var(--accent-soft); color: var(--accent); }
-  .track-card:hover:not(.muted-card) { border-color: var(--accent); transform: translateY(-2px); }
   .chip:hover { border-color: var(--border-strong); }
   .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
   .btn-secondary:hover { border-color: var(--accent); }
@@ -577,7 +521,7 @@ body.quiz-body::before {
 }
 
 @keyframes cardIn {
-  from { opacity: 0; transform: translateY(7px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

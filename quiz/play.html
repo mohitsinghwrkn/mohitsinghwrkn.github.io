@@ -1,24 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4058c0" />
-  <title>Practice — NPDev's Cosmos</title>
+  <meta name="theme-color" content="#f6f8fc" />
+  <title>Practice — npdev's Cosmos</title>
   <meta name="description" content="Interactive space science quiz with instant explanations and device-saved progress." />
   <script>
     (function(){
       try {
         var t = localStorage.getItem("space_explorers_theme_v1");
-        if (t !== "dark" && t !== "light") {
-          t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-        }
-        document.documentElement.setAttribute("data-theme", t);
-      } catch (e) {}
+        document.documentElement.setAttribute("data-theme", (t === "dark" || t === "light") ? t : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
     })();
   </script>
-  <link rel="stylesheet" href="../css/tokens.css?v=20261225b" />
-  <link rel="stylesheet" href="../css/quiz.css?v=20261225b" />
+  <link rel="stylesheet" href="../css/tokens.css?v=20261225c" />
+  <link rel="stylesheet" href="../css/quiz.css?v=20261225c" />
 </head>
 <body class="quiz-body">
   <main class="page-main">
@@ -28,7 +27,7 @@
       <p id="emptyText" style="margin-bottom:18px;">Practice questions for this group are being prepared.</p>
       <div class="stack" style="max-width:260px;margin:0 auto;">
         <a href="play.html?track=junior" class="btn btn-primary">Open Junior Quiz</a>
-        <a href="../index.html" class="btn btn-secondary">&larr; NPDev's Cosmos</a>
+        <a href="../index.html" class="btn btn-secondary">&larr; npdev's Cosmos</a>
       </div>
     </section>
 
@@ -54,8 +53,8 @@
       </div>
     </section>
 
-    <!-- Active Quiz Screen -->
-    <section id="quizScreen" class="quiz-screen-pad hidden">
+    <!-- Active Quiz Screen (footer hidden; Next sits directly under explanation) -->
+    <section id="quizScreen" class="hidden">
       <div class="quiz-meta">
         <button id="quitBtn" class="back-btn" type="button">&larr; Topics</button>
         <span id="progressText">1 / 0</span>
@@ -71,10 +70,9 @@
         <div id="questionText" class="question-text"></div>
         <div id="optionsList" class="options"></div>
         <div id="explainBox" class="explain-box hidden"></div>
-      </div>
-
-      <div id="nextWrap" class="next-wrap floating hidden">
-        <button id="nextBtn" class="btn btn-primary" type="button">Next &rarr;</button>
+        <div id="nextWrap" class="next-wrap hidden">
+          <button id="nextBtn" class="btn btn-primary" type="button">Next &rarr;</button>
+        </div>
       </div>
     </section>
 
@@ -101,9 +99,9 @@
     <p class="kbd-hint">Keyboard: Press 1–4 to answer &middot; Press Enter for Next</p>
   </main>
 
-  <script src="../js/theme.js?v=20261225b"></script>
-  <script src="registry.js?v=20261225b"></script>
-  <script src="../js/shell.js?v=20261225b"></script>
-  <script src="engine.js?v=20261225b"></script>
+  <script src="../js/theme.js?v=20261225c"></script>
+  <script src="registry.js?v=20261225c"></script>
+  <script src="../js/shell.js?v=20261225c"></script>
+  <script src="engine.js?v=20261225c"></script>
 </body>
 </html>

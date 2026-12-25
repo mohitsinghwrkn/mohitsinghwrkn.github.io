@@ -1,20 +1,17 @@
 /* ==========================================================================
-   NPDev's Cosmos — Flagship Homepage Controller
-   Renders calm starfield canvas + accessible Quiz Portal populated from
-   quiz/registry.js (single source of truth for all tracks).
+   npdev's Cosmos — Flagship Homepage Controller
+   Calm starfield canvas + accessible Quiz Portal populated from registry.js.
    ========================================================================== */
 (function () {
   const prefs = window.CosmosPrefs;
   const reg = window.QUIZ_REGISTRY;
 
-  // Wire corner theme toggle
   const themeBtn = document.getElementById("cosmosThemeBtn");
   if (themeBtn && prefs) {
     prefs.applyTheme(prefs.getTheme());
     themeBtn.addEventListener("click", () => prefs.toggleTheme());
   }
 
-  // Build portal cards dynamically from registry
   const portalGrid = document.getElementById("portalGrid");
   const closeBtn = document.getElementById("portalCloseBtn");
   if (closeBtn && prefs) closeBtn.innerHTML = prefs.ICONS.close;
@@ -45,7 +42,7 @@
     });
   }
 
-  // Portal modal open / close with focus trap, inert background, and Esc support
+  // Accessible modal dialog
   const openBtn = document.getElementById("openPortalBtn");
   const backdrop = document.getElementById("portalBackdrop");
   const stage = document.querySelector(".cosmos-stage");
@@ -116,7 +113,7 @@
     }
   });
 
-  // Subtle ambient starfield canvas (respects prefers-reduced-motion)
+  // Subtle ambient starfield canvas
   const canvas = document.getElementById("cosmosCanvas");
   if (!canvas || !canvas.getContext) return;
 
@@ -130,8 +127,8 @@
   function getStarPalette() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      rgb: cs.getPropertyValue("--star-rgb").trim() || "218, 228, 255",
-      maxAlpha: parseFloat(cs.getPropertyValue("--star-alpha-max")) || 0.72
+      rgb: cs.getPropertyValue("--star-rgb").trim() || "64, 88, 192",
+      maxAlpha: parseFloat(cs.getPropertyValue("--star-alpha-max")) || 0.24
     };
   }
 
@@ -185,7 +182,6 @@
   resize();
   drawFrame();
 
-  // Redraw stars on theme flip even when prefers-reduced-motion stops the loop
   if (reducedMotion && window.MutationObserver) {
     new MutationObserver(() => drawFrame()).observe(document.documentElement, {
       attributes: true,

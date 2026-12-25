@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NPDev's Cosmos — Senior Challengers Data (Grades 6–9)
+   npdev's Cosmos — Senior Challengers Data (Grades 6–9)
    Placeholder file: add Senior questions here later using the exact same format.
    ========================================================================== */
 window.SENIOR_DATA = {

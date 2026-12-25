@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NPDev's Cosmos — Junior Explorers Data (Grades 3–5)
+   npdev's Cosmos — Junior Explorers Data (Grades 3–5)
    Isolated content file: edit or add questions here without touching layout.
    ========================================================================== */
 window.JUNIOR_DATA = {

@@ -1,25 +1,38 @@
 /* ==========================================================================
-   NPDev's Cosmos — Universal Quiz Engine
-   Reads the requested track from quiz/registry.js, dynamically loads only
-   that track's data file, keeps progress saved on-device in localStorage,
-   plays gentle Web Audio effects, and runs subtle right/wrong animations.
+   npdev's Cosmos — Universal Quiz Engine
+   - Loads only the requested track data file from quiz/registry.js
+   - Saves progress per device in localStorage (space_explorers_jr_v2)
+   - Standard, clear Web Audio sounds on right & wrong answers (device volume)
+   - Hides footer during active quiz; places Next button right below explanation
    ========================================================================== */
 (function () {
   const reg = window.QUIZ_REGISTRY;
-  const prefs = window.CosmosPrefs;
   const params = new URLSearchParams(window.location.search);
   const requested = params.get("track") || (reg && reg.defaultTrack) || "junior";
   const trackMeta = reg && reg.tracks && reg.tracks[requested];
 
-  // Gentle synthesized sounds (Web Audio API — zero audio downloads)
+  // Standard-volume synthesized sounds (balanced with compressor for phone speakers)
   let audioCtx = null;
+  let audioOut = null;
 
   function ensureAudio() {
-    if (prefs && !prefs.isSoundEnabled()) return null;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.12;
+        const master = audioCtx.createGain();
+        master.gain.value = 0.72;
+        master.connect(comp);
+        comp.connect(audioCtx.destination);
+        audioOut = master;
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     } catch (e) {
@@ -27,36 +40,43 @@
     }
   }
 
+  // Unlock audio cleanly on first touch/pointer anywhere so first answer always sounds
+  document.addEventListener("pointerdown", () => { ensureAudio(); }, { once: true, passive: true });
+
   function playTone(ctx, freq, startOffset, duration, type, peakGain) {
+    if (!audioOut) return;
     const t0 = ctx.currentTime + startOffset;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.015);
+    gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(audioOut);
     osc.start(t0);
-    osc.stop(t0 + duration + 0.02);
+    osc.stop(t0 + duration + 0.03);
   }
 
   function playSound(kind) {
     const ctx = ensureAudio();
     if (!ctx) return;
     if (kind === "correct") {
-      playTone(ctx, 523.25, 0.0, 0.22, "sine", 0.09);
-      playTone(ctx, 659.25, 0.075, 0.24, "sine", 0.085);
-      playTone(ctx, 783.99, 0.15, 0.34, "triangle", 0.055);
+      // Clear, pleasant ascending chime (C5 - E5 - G5) at standard volume
+      playTone(ctx, 523.25, 0.0, 0.24, "sine", 0.34);
+      playTone(ctx, 659.25, 0.075, 0.26, "sine", 0.32);
+      playTone(ctx, 783.99, 0.15, 0.36, "triangle", 0.22);
     } else if (kind === "wrong") {
-      playTone(ctx, 329.63, 0.0, 0.18, "sine", 0.07);
-      playTone(ctx, 261.63, 0.11, 0.24, "sine", 0.065);
+      // Clear, gentle descending double-note (E4 - C4) — never harsh
+      playTone(ctx, 329.63, 0.0, 0.20, "triangle", 0.22);
+      playTone(ctx, 261.63, 0.12, 0.28, "sine", 0.28);
     } else if (kind === "finish") {
-      playTone(ctx, 523.25, 0.0, 0.28, "sine", 0.08);
-      playTone(ctx, 659.25, 0.09, 0.28, "sine", 0.08);
-      playTone(ctx, 783.99, 0.18, 0.32, "sine", 0.075);
-      playTone(ctx, 1046.5, 0.27, 0.48, "triangle", 0.06);
+      // Uplifting end-of-round chord arpeggio (C5 - E5 - G5 - C6)
+      playTone(ctx, 523.25, 0.0, 0.28, "sine", 0.28);
+      playTone(ctx, 659.25, 0.09, 0.28, "sine", 0.26);
+      playTone(ctx, 783.99, 0.18, 0.32, "sine", 0.24);
+      playTone(ctx, 1046.5, 0.27, 0.50, "triangle", 0.24);
     }
   }
 
@@ -131,6 +151,7 @@
     homeScreen.classList.toggle("hidden", name !== "home");
     quizScreen.classList.toggle("hidden", name !== "quiz");
     summaryScreen.classList.toggle("hidden", name !== "summary");
+    document.body.classList.toggle("in-quiz", name === "quiz");
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -366,8 +387,12 @@
       progressFill.style.width = `${((currentIndex + 1) / session.length) * 100}%`;
       nextWrap.classList.remove("hidden");
 
+      // On small screens, gently nudge down only if Next button sits below the fold
       setTimeout(() => {
-        explainBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const bottomGap = nextWrap.getBoundingClientRect().bottom - (window.innerHeight - 18);
+        if (bottomGap > 0) {
+          window.scrollBy({ top: bottomGap, behavior: "smooth" });
+        }
       }, 60);
     }
 
@@ -427,6 +452,7 @@
     resumeBtn.addEventListener("click", () => {
       const r = state.resume;
       if (!r || !r.order) return;
+      ensureAudio();
       const byQ = new Map(bank.map(i => [i.q, i]));
       const rebuilt = r.order.map(qt => byQ.get(qt)).filter(Boolean);
       if (!rebuilt.length || r.index >= rebuilt.length) {
@@ -489,13 +515,11 @@
     showScreen("home");
   }
 
-  // Guard unknown track IDs gracefully
   if (!trackMeta) {
-    showEmpty("Quiz Not Found", "This quiz link does not exist yet. Head back to the Quiz Hub to pick a group.");
+    showEmpty("Quiz Not Found", "This quiz link does not exist yet. Head back to npdev's Cosmos to pick a group.");
     return;
   }
 
-  // Dynamically load ONLY the selected track's data file (with cache-busting version)
   const v = (reg && reg.version) ? `?v=${encodeURIComponent(reg.version)}` : "";
   const script = document.createElement("script");
   script.src = `${trackMeta.dataFile}${v}`;

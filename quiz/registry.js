@@ -1,12 +1,11 @@
 /* ==========================================================================
-   NPDev's Cosmos — Quiz Wing Registry
-   Single source of truth for tracks. To add a new quiz wing later (e.g.
-   "visual" or "mock"), add 1 entry here and drop 1 file in quiz/data/.
-   Bump `version` whenever you update questions/CSS to refresh cached phones.
+   npdev's Cosmos — Quiz Wing Registry
+   Single source of truth for tracks. Add a new entry here + file in quiz/data/.
+   Bump `version` whenever updating questions/CSS to refresh cached phones.
    ========================================================================== */
 window.QUIZ_REGISTRY = {
-  version: "20261225b",
-  brand: "NPDev's Cosmos",
+  version: "20261225c",
+  brand: "npdev's Cosmos",
   wingTitle: "Quiz Wing",
   defaultTrack: "junior",
   tracks: {
