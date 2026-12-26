@@ -1,15 +1,18 @@
 /* ==========================================================================
    npdev's Cosmos — Flagship Homepage Controller
-   Calm starfield canvas + accessible Quiz Portal populated from registry.js.
+   Calm starfield canvas + 10-theme loop button + accessible Quiz Portal.
    ========================================================================== */
 (function () {
   const prefs = window.CosmosPrefs;
   const reg = window.QUIZ_REGISTRY;
 
+  const emblem = document.getElementById("cosmosEmblem");
+  if (emblem && prefs) emblem.innerHTML = prefs.ICONS.blackHole;
+
   const themeBtn = document.getElementById("cosmosThemeBtn");
   if (themeBtn && prefs) {
     prefs.applyTheme(prefs.getTheme());
-    themeBtn.addEventListener("click", () => prefs.toggleTheme());
+    themeBtn.addEventListener("click", () => prefs.cycleTheme());
   }
 
   const portalGrid = document.getElementById("portalGrid");
@@ -20,12 +23,12 @@
     portalGrid.innerHTML = "";
     Object.values(reg.tracks).forEach(t => {
       const card = document.createElement("a");
-      card.className = "portal-card" + (t.status === "soon" ? " is-soon" : "");
+      card.className = "portal-card";
       card.href = `quiz/play.html?track=${encodeURIComponent(t.id)}`;
 
       const badge = document.createElement("span");
       badge.className = "portal-badge";
-      badge.textContent = t.status === "soon" ? `${t.badge} \u00b7 Soon` : t.badge;
+      badge.textContent = t.badge;
 
       const title = document.createElement("h3");
       title.textContent = t.shortTitle || t.title;
@@ -35,14 +38,13 @@
 
       const go = document.createElement("span");
       go.className = "portal-go";
-      go.textContent = t.status === "soon" ? "Preview \u2192" : "Enter \u2192";
+      go.textContent = "Enter \u2192";
 
       card.append(badge, title, desc, go);
       portalGrid.appendChild(card);
     });
   }
 
-  // Accessible modal dialog
   const openBtn = document.getElementById("openPortalBtn");
   const backdrop = document.getElementById("portalBackdrop");
   const stage = document.querySelector(".cosmos-stage");
@@ -113,7 +115,6 @@
     }
   });
 
-  // Subtle ambient starfield canvas
   const canvas = document.getElementById("cosmosCanvas");
   if (!canvas || !canvas.getContext) return;
 
@@ -127,7 +128,7 @@
   function getStarPalette() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      rgb: cs.getPropertyValue("--star-rgb").trim() || "64, 88, 192",
+      rgb: cs.getPropertyValue("--star-rgb").trim() || "140, 102, 74",
       maxAlpha: parseFloat(cs.getPropertyValue("--star-alpha-max")) || 0.24
     };
   }
@@ -140,7 +141,7 @@
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const targetCount = Math.min(85, Math.max(36, Math.floor((width * height) / 14000)));
+    const targetCount = Math.min(82, Math.max(34, Math.floor((width * height) / 14500)));
     stars = Array.from({ length: targetCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,

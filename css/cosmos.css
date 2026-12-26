@@ -1,6 +1,5 @@
 /* ==========================================================================
    npdev's Cosmos — Flagship Landing Page & Quiz Portal Dialog
-   Minimal, pure, mobile-first cosmos experience
    ========================================================================== */
 
 body.cosmos-body {
@@ -48,12 +47,10 @@ body.cosmos-body {
   text-align: center;
 }
 
-/* Minimal orbital logo emblem */
 .cosmos-emblem {
-  width: clamp(56px, 16vw, 70px);
-  height: clamp(56px, 16vw, 70px);
-  margin-bottom: 22px;
-  color: var(--accent);
+  width: clamp(82px, 22vw, 108px);
+  height: clamp(82px, 22vw, 108px);
+  margin-bottom: 18px;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -64,21 +61,21 @@ body.cosmos-body {
 .cosmos-emblem::before {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -18px;
   border-radius: 999px;
   background: radial-gradient(circle, var(--accent-ring), transparent 68%);
   pointer-events: none;
+  animation: haloBreathe 5.4s ease-in-out infinite;
 }
 
 .cosmos-emblem svg {
   width: 100%;
   height: 100%;
-  animation: slowSpin 38s linear infinite;
+  animation: bhDrift 12s ease-in-out infinite;
 }
 
-/* Main flagship title — exact casing: npdev's Cosmos */
 .cosmos-title {
-  font-size: clamp(2.15rem, 9.2vw, 4.75rem);
+  font-size: clamp(2.2rem, 9.2vw, 4.75rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.08;
@@ -90,13 +87,12 @@ body.cosmos-body {
 
 .cosmos-title .title-brand {
   display: inline-block;
-  background: linear-gradient(135deg, var(--text) 35%, var(--accent) 100%);
+  background: linear-gradient(135deg, var(--text) 32%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Portal trigger button */
 .portal-btn {
   position: relative;
   display: inline-flex;
@@ -136,9 +132,7 @@ body.cosmos-body {
   transition: transform 0.18s var(--ease-out);
 }
 
-.portal-btn:active {
-  transform: scale(0.97);
-}
+.portal-btn:active { transform: scale(0.97); }
 
 @media (hover: hover) {
   .portal-btn:hover {
@@ -146,14 +140,9 @@ body.cosmos-body {
     transform: translateY(-2px);
     box-shadow: 0 14px 34px var(--accent-ring);
   }
-  .portal-btn:hover .portal-arrow {
-    transform: translateX(3px);
-  }
+  .portal-btn:hover .portal-arrow { transform: translateX(3px); }
 }
 
-/* ==========================================================================
-   Quiz Portal Overlay (Junior & Senior options only — no extra hub link)
-   ========================================================================== */
 .portal-backdrop {
   position: fixed;
   inset: 0;
@@ -174,10 +163,7 @@ body.cosmos-body {
   transition: opacity 0.24s var(--ease-out), visibility 0.24s;
 }
 
-.portal-backdrop.open {
-  opacity: 1;
-  visibility: visible;
-}
+.portal-backdrop.open { opacity: 1; visibility: visible; }
 
 .portal-dialog {
   width: 100%;
@@ -193,9 +179,7 @@ body.cosmos-body {
   transition: transform 0.26s var(--ease-out);
 }
 
-.portal-backdrop.open .portal-dialog {
-  transform: translateY(0) scale(1);
-}
+.portal-backdrop.open .portal-dialog { transform: translateY(0) scale(1); }
 
 .portal-head {
   display: flex;
@@ -205,7 +189,6 @@ body.cosmos-body {
   margin-bottom: 16px;
 }
 
-/* Exact casing preserved — never uppercase npdev's */
 .portal-eyebrow {
   font-size: 0.78rem;
   font-weight: 700;
@@ -214,24 +197,10 @@ body.cosmos-body {
   margin-bottom: 4px;
 }
 
-.portal-head h2 {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
+.portal-head h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 
-.portal-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-
-@media (min-width: 460px) {
-  .portal-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
+.portal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 460px) { .portal-grid { grid-template-columns: 1fr 1fr; } }
 
 .portal-card {
   display: flex;
@@ -247,13 +216,7 @@ body.cosmos-body {
   transition: border-color 0.16s, background-color 0.16s, transform 0.14s var(--ease-out);
 }
 
-.portal-card:active {
-  transform: scale(0.985);
-}
-
-.portal-card.is-soon {
-  opacity: 0.80;
-}
+.portal-card:active { transform: scale(0.985); }
 
 .portal-badge {
   align-self: flex-start;
@@ -267,62 +230,17 @@ body.cosmos-body {
   border-radius: 6px;
 }
 
-.portal-card.is-soon .portal-badge {
-  color: var(--muted);
-  background: var(--surface);
-}
-
-.portal-card h3 {
-  font-size: 1.12rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
-.portal-card p {
-  font-size: 0.86rem;
-  color: var(--muted);
-  line-height: 1.44;
-  flex: 1;
-}
-
-.portal-go {
-  margin-top: 6px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.portal-card.is-soon .portal-go {
-  color: var(--muted);
-}
+.portal-card h3 { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.015em; }
+.portal-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.44; flex: 1; }
+.portal-go { margin-top: 6px; font-size: 0.88rem; font-weight: 700; color: var(--accent); }
 
 @media (hover: hover) {
-  .portal-card:hover {
-    border-color: var(--accent);
-    background: var(--surface);
-    transform: translateY(-2px);
-  }
+  .portal-card:hover { border-color: var(--accent); background: var(--surface); transform: translateY(-2px); }
 }
 
-/* 404 minimal page reuse */
-.nf-text {
-  color: var(--muted);
-  font-size: 0.98rem;
-  margin-top: -14px;
-  margin-bottom: 26px;
-}
+.nf-text { color: var(--muted); font-size: 0.98rem; margin-top: -14px; margin-bottom: 26px; }
 
-@keyframes stageRise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slowSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes portalPulse {
-  0%, 100% { box-shadow: 0 0 0 4px var(--accent-ring); }
-  50% { box-shadow: 0 0 0 7px transparent; }
-}
+@keyframes stageRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bhDrift { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(4deg) scale(1.03); } }
+@keyframes haloBreathe { 0%, 100% { opacity: 0.72; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes portalPulse { 0%, 100% { box-shadow: 0 0 0 4px var(--accent-ring); } 50% { box-shadow: 0 0 0 7px transparent; } }

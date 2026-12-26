@@ -1,17 +1,17 @@
 /* ==========================================================================
    npdev's Cosmos — Universal Quiz Engine
-   - Loads only the requested track data file from quiz/registry.js
-   - Saves progress per device in localStorage (space_explorers_jr_v2)
-   - Standard, clear Web Audio sounds on right & wrong answers (device volume)
-   - Hides footer during active quiz; places Next button right below explanation
+   - Supports text + Visual ID image/video questions (with lazy preload)
+   - Saves progress per device in localStorage
+   - Standard-volume synthesized Web Audio effects (device volume controls loudness)
+   - Theme-reactive sparkle bursts & gentle right/wrong animations
    ========================================================================== */
 (function () {
   const reg = window.QUIZ_REGISTRY;
   const params = new URLSearchParams(window.location.search);
   const requested = params.get("track") || (reg && reg.defaultTrack) || "junior";
   const trackMeta = reg && reg.tracks && reg.tracks[requested];
+  const verQuery = (reg && reg.version) ? `?v=${encodeURIComponent(reg.version)}` : "";
 
-  // Standard-volume synthesized sounds (balanced with compressor for phone speakers)
   let audioCtx = null;
   let audioOut = null;
 
@@ -40,7 +40,6 @@
     }
   }
 
-  // Unlock audio cleanly on first touch/pointer anywhere so first answer always sounds
   document.addEventListener("pointerdown", () => { ensureAudio(); }, { once: true, passive: true });
 
   function playTone(ctx, freq, startOffset, duration, type, peakGain) {
@@ -63,16 +62,13 @@
     const ctx = ensureAudio();
     if (!ctx) return;
     if (kind === "correct") {
-      // Clear, pleasant ascending chime (C5 - E5 - G5) at standard volume
       playTone(ctx, 523.25, 0.0, 0.24, "sine", 0.34);
       playTone(ctx, 659.25, 0.075, 0.26, "sine", 0.32);
       playTone(ctx, 783.99, 0.15, 0.36, "triangle", 0.22);
     } else if (kind === "wrong") {
-      // Clear, gentle descending double-note (E4 - C4) — never harsh
       playTone(ctx, 329.63, 0.0, 0.20, "triangle", 0.22);
       playTone(ctx, 261.63, 0.12, 0.28, "sine", 0.28);
     } else if (kind === "finish") {
-      // Uplifting end-of-round chord arpeggio (C5 - E5 - G5 - C6)
       playTone(ctx, 523.25, 0.0, 0.28, "sine", 0.28);
       playTone(ctx, 659.25, 0.09, 0.28, "sine", 0.26);
       playTone(ctx, 783.99, 0.18, 0.32, "sine", 0.24);
@@ -85,10 +81,13 @@
     const rect = anchorEl.getBoundingClientRect();
     const cx = rect.left + Math.min(rect.width * 0.5, 220);
     const cy = rect.top + rect.height / 2;
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const colors = isDark
-      ? ["#6bd5a7", "#91a7ff", "#f6d78b", "#a9e6cb"]
-      : ["#187350", "#4058c0", "#eab308", "#5bb893"];
+    const cs = getComputedStyle(document.documentElement);
+    const colors = [
+      cs.getPropertyValue("--ok").trim() || "#266e50",
+      cs.getPropertyValue("--accent").trim() || "#a0543a",
+      cs.getPropertyValue("--bh-disk").trim() || "#c06e4e",
+      cs.getPropertyValue("--bh-ring").trim() || "#e8c4aa"
+    ];
 
     const layer = document.createElement("div");
     layer.className = "sparkle-layer";
@@ -97,20 +96,29 @@
       dot.className = "sparkle-dot";
       const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.35;
       const dist = 34 + Math.random() * 32;
-      const dx = Math.cos(angle) * dist;
-      const dy = Math.sin(angle) * dist - 12;
       dot.style.left = `${cx}px`;
       dot.style.top = `${cy}px`;
       dot.style.background = colors[i % colors.length];
-      dot.style.setProperty("--dx", `${dx.toFixed(1)}px`);
-      dot.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+      dot.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      dot.style.setProperty("--dy", `${(Math.sin(angle) * dist - 12).toFixed(1)}px`);
       layer.appendChild(dot);
     }
     document.body.appendChild(layer);
     setTimeout(() => layer.remove(), 700);
   }
 
-  // DOM Elements
+  function mediaUrl(src) {
+    if (!src) return "";
+    if (/^(https?:|data:|\/)/i.test(src)) return src;
+    return `${src}${verQuery}`;
+  }
+
+  function preloadNextMedia(nextItem) {
+    if (!nextItem || !nextItem.media || nextItem.media.type !== "image") return;
+    const img = new Image();
+    img.src = mediaUrl(nextItem.media.src);
+  }
+
   const emptyScreen = document.getElementById("emptyScreen");
   const homeScreen = document.getElementById("homeScreen");
   const quizScreen = document.getElementById("quizScreen");
@@ -132,6 +140,7 @@
   const questionCard = document.getElementById("questionCard");
   const questionTopic = document.getElementById("questionTopic");
   const questionText = document.getElementById("questionText");
+  const mediaWrap = document.getElementById("mediaWrap");
   const optionsList = document.getElementById("optionsList");
   const explainBox = document.getElementById("explainBox");
   const nextWrap = document.getElementById("nextWrap");
@@ -170,6 +179,39 @@
     return a;
   }
 
+  function renderMedia(mediaObj) {
+    if (!mediaWrap) return;
+    mediaWrap.innerHTML = "";
+    if (!mediaObj || !mediaObj.src) {
+      mediaWrap.classList.add("hidden");
+      return;
+    }
+    if (mediaObj.type === "video") {
+      const vid = document.createElement("video");
+      vid.src = mediaUrl(mediaObj.src);
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      if (mediaObj.poster) vid.poster = mediaUrl(mediaObj.poster);
+      vid.onerror = () => {
+        mediaWrap.innerHTML = `<div class="media-fallback">Clip could not load right now.</div>`;
+      };
+      mediaWrap.appendChild(vid);
+    } else {
+      const img = document.createElement("img");
+      img.src = mediaUrl(mediaObj.src);
+      img.alt = mediaObj.alt || "Quiz image";
+      img.decoding = "async";
+      img.onerror = () => {
+        mediaWrap.innerHTML = `<div class="media-fallback">Image could not load right now. Please check your connection.</div>`;
+      };
+      mediaWrap.appendChild(img);
+    }
+    mediaWrap.classList.remove("hidden");
+  }
+
   function initQuiz(data) {
     if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
       const title = (data && data.title) || (trackMeta && trackMeta.title) || "Quiz";
@@ -202,9 +244,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(storeKey, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {}
     }
 
     let state = loadState();
@@ -312,6 +352,7 @@
       progressFill.style.width = `${(currentIndex / total) * 100}%`;
       questionTopic.textContent = labels[item.topic] || "Space";
       questionText.textContent = item.q;
+      renderMedia(item.media);
 
       explainBox.className = "explain-box hidden";
       explainBox.innerHTML = "";
@@ -339,6 +380,7 @@
       });
 
       animateCard();
+      if (currentIndex + 1 < total) preloadNextMedia(session[currentIndex + 1]);
     }
 
     function selectOption(chosenIdx) {
@@ -387,7 +429,6 @@
       progressFill.style.width = `${((currentIndex + 1) / session.length) * 100}%`;
       nextWrap.classList.remove("hidden");
 
-      // On small screens, gently nudge down only if Next button sits below the fold
       setTimeout(() => {
         const bottomGap = nextWrap.getBoundingClientRect().bottom - (window.innerHeight - 18);
         if (bottomGap > 0) {
@@ -424,6 +465,14 @@
         sessionMissed.forEach(item => {
           const div = document.createElement("div");
           div.className = "review-item";
+          if (item.media && item.media.type === "image") {
+            const thumb = document.createElement("img");
+            thumb.className = "review-thumb";
+            thumb.src = mediaUrl(item.media.src);
+            thumb.alt = item.media.alt || "Quiz image";
+            thumb.loading = "lazy";
+            div.appendChild(thumb);
+          }
           const qEl = document.createElement("div");
           qEl.className = "review-q";
           qEl.textContent = item.q;
@@ -520,9 +569,8 @@
     return;
   }
 
-  const v = (reg && reg.version) ? `?v=${encodeURIComponent(reg.version)}` : "";
   const script = document.createElement("script");
-  script.src = `${trackMeta.dataFile}${v}`;
+  script.src = `${trackMeta.dataFile}${verQuery}`;
   script.onload = () => initQuiz(window[trackMeta.globalVar]);
   script.onerror = () => showEmpty("Could Not Load Quiz", "Please check your internet connection and refresh this page.");
   document.body.appendChild(script);
