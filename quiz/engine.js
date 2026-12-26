@@ -1,9 +1,9 @@
 /* ==========================================================================
-   npdev's Cosmos — Universal Quiz Engine
-   - Supports text + Visual ID image/video questions (with lazy preload)
-   - Saves progress per device in localStorage
-   - Standard-volume synthesized Web Audio effects (device volume controls loudness)
-   - Theme-reactive sparkle bursts & gentle right/wrong animations
+   npdev's Cosmos — Universal Quiz Engine (Final v8)
+   - Separates Core Practice from optional Bonus & Advanced enrichment
+   - Clean Learned progress count & bar (removed misleading Best % badge)
+   - Visual ID image/video support with next-card preload
+   - Balanced Web Audio chimes (controlled by device volume keys)
    ========================================================================== */
 (function () {
   const reg = window.QUIZ_REGISTRY;
@@ -83,10 +83,9 @@
     const cy = rect.top + rect.height / 2;
     const cs = getComputedStyle(document.documentElement);
     const colors = [
-      cs.getPropertyValue("--ok").trim() || "#266e50",
-      cs.getPropertyValue("--accent").trim() || "#a0543a",
-      cs.getPropertyValue("--bh-disk").trim() || "#c06e4e",
-      cs.getPropertyValue("--bh-ring").trim() || "#e8c4aa"
+      cs.getPropertyValue("--ok").trim() || "#166534",
+      cs.getPropertyValue("--accent").trim() || "#f2a65a",
+      cs.getPropertyValue("--bonus").trim() || "#9a5b13"
     ];
 
     const layer = document.createElement("div");
@@ -127,10 +126,13 @@
   const trackBadge = document.getElementById("trackBadge");
   const trackTitle = document.getElementById("trackTitle");
   const topicList = document.getElementById("topicList");
+  const bonusSection = document.getElementById("bonusSection");
+  const bonusList = document.getElementById("bonusList");
   const startBtn = document.getElementById("startBtn");
   const resumeBtn = document.getElementById("resumeBtn");
   const retryMissedHome = document.getElementById("retryMissedHome");
   const statsText = document.getElementById("statsText");
+  const learnedFill = document.getElementById("learnedFill");
   const resetBtn = document.getElementById("resetBtn");
 
   const quitBtn = document.getElementById("quitBtn");
@@ -220,7 +222,9 @@
     }
 
     const bank = data.questions;
-    const labels = data.topicLabels || { all: "All Topics" };
+    const coreBank = bank.filter(i => i.topic !== "bonus");
+    const bonusBank = bank.filter(i => i.topic === "bonus");
+    const labels = data.topicLabels || { all: "All Core" };
     const storeKey = data.storageKey || (trackMeta && trackMeta.storageKey) || `space_explorers_${requested}_v1`;
 
     document.title = `${data.title} — ${reg.brand}`;
@@ -235,12 +239,11 @@
           return {
             mastered: Array.isArray(p.mastered) ? p.mastered : [],
             missed: Array.isArray(p.missed) ? p.missed : [],
-            bestPct: typeof p.bestPct === "number" ? p.bestPct : 0,
             resume: p.resume && Array.isArray(p.resume.order) ? p.resume : null
           };
         }
       } catch (e) {}
-      return { mastered: [], missed: [], bestPct: 0, resume: null };
+      return { mastered: [], missed: [], resume: null };
     }
 
     function saveState() {
@@ -257,32 +260,47 @@
     let sessionMissed = [];
     let currentShuffledOpts = [];
 
+    function makeChip(key, labelText, countVal, extraClass) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (extraClass ? " " + extraClass : "") + (selectedTopic === key ? " active" : "");
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = labelText;
+      const countSpan = document.createElement("span");
+      countSpan.className = "count";
+      countSpan.textContent = String(countVal);
+      btn.append(nameSpan, countSpan);
+      btn.addEventListener("click", () => {
+        selectedTopic = key;
+        renderHome();
+      });
+      return btn;
+    }
+
     function renderHome() {
-      const counts = { all: bank.length };
+      const counts = { all: coreBank.length };
       Object.keys(labels).forEach(k => {
         if (k !== "all") counts[k] = bank.filter(i => i.topic === k).length;
       });
 
+      // Core topics row (All Core excludes bonus so extras stay cleanly separated)
       topicList.innerHTML = "";
       Object.keys(labels).forEach(key => {
+        if (key === "bonus") return;
         if (key !== "all" && !counts[key]) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (selectedTopic === key ? " active" : "");
-        const nameSpan = document.createElement("span");
-        nameSpan.textContent = labels[key];
-        const countSpan = document.createElement("span");
-        countSpan.className = "count";
-        countSpan.textContent = String(counts[key]);
-        btn.append(nameSpan, countSpan);
-        btn.addEventListener("click", () => {
-          selectedTopic = key;
-          renderHome();
-        });
-        topicList.appendChild(btn);
+        topicList.appendChild(makeChip(key, labels[key], counts[key], ""));
       });
 
-      const activeCount = selectedTopic === "all" ? bank.length : (counts[selectedTopic] || 0);
+      // Optional Extras row (Bonus & Advanced)
+      if (bonusBank.length > 0 && bonusSection && bonusList) {
+        bonusList.innerHTML = "";
+        bonusList.appendChild(makeChip("bonus", labels.bonus || "Bonus & Advanced", bonusBank.length, "chip-bonus"));
+        bonusSection.classList.remove("hidden");
+      } else if (bonusSection) {
+        bonusSection.classList.add("hidden");
+      }
+
+      const activeCount = selectedTopic === "all" ? coreBank.length : (counts[selectedTopic] || 0);
       startBtn.textContent = selectedTopic === "all"
         ? `Start Practice (${activeCount})`
         : `Start ${labels[selectedTopic]} (${activeCount})`;
@@ -303,9 +321,18 @@
         retryMissedHome.classList.add("hidden");
       }
 
-      const masteredCount = state.mastered.filter(qt => bank.some(i => i.q === qt)).length;
-      const bestPart = state.bestPct > 0 ? ` \u00b7 Best: ${state.bestPct}%` : "";
-      statsText.textContent = `Learned: ${masteredCount} / ${bank.length}${bestPart}`;
+      // Clean honest progress metric — NO misleading Best: 100%
+      if (selectedTopic === "bonus") {
+        const bMastered = state.mastered.filter(qt => bonusBank.some(i => i.q === qt)).length;
+        const pct = bonusBank.length ? Math.round((bMastered / bonusBank.length) * 100) : 0;
+        statsText.textContent = `Bonus learned: ${bMastered} / ${bonusBank.length}`;
+        if (learnedFill) learnedFill.style.width = `${pct}%`;
+      } else {
+        const cMastered = state.mastered.filter(qt => coreBank.some(i => i.q === qt)).length;
+        const pct = coreBank.length ? Math.round((cMastered / coreBank.length) * 100) : 0;
+        statsText.textContent = `Learned: ${cMastered} / ${coreBank.length}`;
+        if (learnedFill) learnedFill.style.width = `${pct}%`;
+      }
     }
 
     function persistResume(nextIdx) {
@@ -351,6 +378,7 @@
       liveScore.textContent = `Score: ${score}`;
       progressFill.style.width = `${(currentIndex / total) * 100}%`;
       questionTopic.textContent = labels[item.topic] || "Space";
+      questionTopic.classList.toggle("is-bonus", item.topic === "bonus");
       questionText.textContent = item.q;
       renderMedia(item.media);
 
@@ -440,7 +468,6 @@
     function showSummary() {
       const total = session.length;
       const pct = Math.round((score / total) * 100);
-      if (pct > state.bestPct) state.bestPct = pct;
       state.resume = null;
       saveState();
 
@@ -494,7 +521,7 @@
     }
 
     startBtn.addEventListener("click", () => {
-      const pool = selectedTopic === "all" ? bank : bank.filter(i => i.topic === selectedTopic);
+      const pool = selectedTopic === "all" ? coreBank : bank.filter(i => i.topic === selectedTopic);
       startQuiz(pool, selectedTopic);
     });
 
@@ -540,7 +567,7 @@
 
     resetBtn.addEventListener("click", () => {
       if (confirm("Reset your saved progress and missed questions?")) {
-        state = { mastered: [], missed: [], bestPct: 0, resume: null };
+        state = { mastered: [], missed: [], resume: null };
         saveState();
         renderHome();
       }

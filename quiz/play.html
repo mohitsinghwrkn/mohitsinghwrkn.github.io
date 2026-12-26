@@ -1,28 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="linen" data-mode="light">
+<html lang="en" data-theme="first-light" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f7f4ee" />
+  <meta name="theme-color" content="#f7f8fa" />
   <title>Practice — npdev's Cosmos</title>
   <meta name="description" content="Interactive space science quiz with Visual ID, instant explanations, and device-saved progress." />
+  <link rel="icon" type="image/png" href="../assets/favicon.png?v=20261226v8" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=20261226v8" />
   <script>
     (function(){
-      var lightIds = {linen:1,eucalyptus:1,sandstone:1,lavender:1,oat:1};
-      var darkIds  = {espresso:1,moss:1,plum:1,graphite:1,canyon:1};
+      var darkIds = {"event-horizon":1,"mocha-nebula":1,"supernova-rose":1,"polar-aurora":1,"deep-eclipse":1};
+      var allIds = {"first-light":1,"cloud-nebula":1,"dawn-horizon":1,"ice-comet":1,"solar-daylight":1};
       try {
-        var id = localStorage.getItem("npdevs_cosmos_theme_v2");
-        if (!lightIds[id] && !darkIds[id]) id = "linen";
+        var id = localStorage.getItem("npdevs_cosmos_theme_v3");
+        if (!allIds[id] && !darkIds[id]) id = "first-light";
         document.documentElement.setAttribute("data-theme", id);
         document.documentElement.setAttribute("data-mode", darkIds[id] ? "dark" : "light");
       } catch (e) {
-        document.documentElement.setAttribute("data-theme", "linen");
+        document.documentElement.setAttribute("data-theme", "first-light");
         document.documentElement.setAttribute("data-mode", "light");
       }
     })();
   </script>
-  <link rel="stylesheet" href="../css/tokens.css?v=20261225g" />
-  <link rel="stylesheet" href="../css/quiz.css?v=20261225g" />
+  <link rel="stylesheet" href="../css/tokens.css?v=20261226v8" />
+  <link rel="stylesheet" href="../css/quiz.css?v=20261226v8" />
 </head>
 <body class="quiz-body">
   <main class="page-main">
@@ -40,8 +42,14 @@
         <h1 id="trackTitle" style="font-size:1.38rem;font-weight:800;margin-top:9px;letter-spacing:-0.02em;">Space Quiz</h1>
       </div>
 
-      <div class="section-label">Choose a topic</div>
+      <div class="section-label">Core Practice</div>
       <div id="topicList" class="topics"></div>
+
+      <div id="bonusSection" class="bonus-section hidden">
+        <div class="section-label">Optional Extras</div>
+        <div id="bonusList" class="topics" style="margin-bottom:0;"></div>
+        <p class="bonus-note">Extra enrichment and deeper concepts beyond the core practice topics.</p>
+      </div>
 
       <div class="stack">
         <button id="startBtn" class="btn btn-primary" type="button">Start Practice</button>
@@ -49,9 +57,14 @@
         <button id="retryMissedHome" class="btn btn-missed hidden" type="button"></button>
       </div>
 
-      <div class="stats-bar">
-        <span id="statsText">Learned: 0 / 0</span>
-        <button id="resetBtn" class="link-btn" type="button">Reset progress</button>
+      <div class="stats-wrap">
+        <div class="stats-bar">
+          <span id="statsText">Learned: 0 / 0</span>
+          <button id="resetBtn" class="link-btn" type="button">Reset progress</button>
+        </div>
+        <div class="learned-track" aria-hidden="true">
+          <div id="learnedFill" class="learned-fill"></div>
+        </div>
       </div>
     </section>
 
@@ -100,9 +113,9 @@
     <p class="kbd-hint">Keyboard: Press 1–4 to answer &middot; Press Enter for Next</p>
   </main>
 
-  <script src="../js/theme.js?v=20261225g"></script>
-  <script src="registry.js?v=20261225g"></script>
-  <script src="../js/shell.js?v=20261225g"></script>
-  <script src="engine.js?v=20261225g"></script>
+  <script src="../js/theme.js?v=20261226v8"></script>
+  <script src="registry.js?v=20261226v8"></script>
+  <script src="../js/shell.js?v=20261226v8"></script>
+  <script src="engine.js?v=20261226v8"></script>
 </body>
 </html>

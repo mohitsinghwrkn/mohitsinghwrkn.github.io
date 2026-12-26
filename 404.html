@@ -1,27 +1,28 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="linen" data-mode="light">
+<html lang="en" data-theme="first-light" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f7f4ee" />
+  <meta name="theme-color" content="#f7f8fa" />
   <title>Signal Lost — npdev's Cosmos</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261226v8" />
   <script>
     (function(){
-      var lightIds = {linen:1,eucalyptus:1,sandstone:1,lavender:1,oat:1};
-      var darkIds  = {espresso:1,moss:1,plum:1,graphite:1,canyon:1};
+      var darkIds = {"event-horizon":1,"mocha-nebula":1,"supernova-rose":1,"polar-aurora":1,"deep-eclipse":1};
+      var allIds = {"first-light":1,"cloud-nebula":1,"dawn-horizon":1,"ice-comet":1,"solar-daylight":1};
       try {
-        var id = localStorage.getItem("npdevs_cosmos_theme_v2");
-        if (!lightIds[id] && !darkIds[id]) id = "linen";
+        var id = localStorage.getItem("npdevs_cosmos_theme_v3");
+        if (!allIds[id] && !darkIds[id]) id = "first-light";
         document.documentElement.setAttribute("data-theme", id);
         document.documentElement.setAttribute("data-mode", darkIds[id] ? "dark" : "light");
       } catch (e) {
-        document.documentElement.setAttribute("data-theme", "linen");
+        document.documentElement.setAttribute("data-theme", "first-light");
         document.documentElement.setAttribute("data-mode", "light");
       }
     })();
   </script>
-  <link rel="stylesheet" href="/css/tokens.css?v=20261225g" />
-  <link rel="stylesheet" href="/css/cosmos.css?v=20261225g" />
+  <link rel="stylesheet" href="/css/tokens.css?v=20261226v8" />
+  <link rel="stylesheet" href="/css/cosmos.css?v=20261226v8" />
 </head>
 <body class="cosmos-body">
   <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
@@ -29,7 +30,9 @@
     <button id="cosmosThemeBtn" class="theme-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
   </div>
   <main class="cosmos-stage">
-    <div id="cosmosEmblem" class="cosmos-emblem" aria-hidden="true"></div>
+    <div class="bh-hero-frame" aria-hidden="true">
+      <img class="bh-hero-img" src="/assets/brand-bh-hero.webp?v=20261226v8" alt="" />
+    </div>
     <h1 class="cosmos-title" style="font-size:clamp(1.9rem,7vw,3.3rem);"><span class="title-brand">404 &middot; Lost in Orbit</span></h1>
     <p class="nf-text">That page drifted out of view.</p>
     <a class="portal-btn" href="/">
@@ -38,7 +41,7 @@
       <span class="portal-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </main>
-  <script src="/js/theme.js?v=20261225g"></script>
-  <script src="/js/cosmos.js?v=20261225g"></script>
+  <script src="/js/theme.js?v=20261226v8"></script>
+  <script src="/js/cosmos.js?v=20261226v8"></script>
 </body>
 </html>

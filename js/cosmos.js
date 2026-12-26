@@ -1,13 +1,10 @@
 /* ==========================================================================
    npdev's Cosmos — Flagship Homepage Controller
-   Calm starfield canvas + 10-theme loop button + accessible Quiz Portal.
+   Calm starfield canvas + 10-theme alternating loop + accessible Quiz Portal.
    ========================================================================== */
 (function () {
   const prefs = window.CosmosPrefs;
   const reg = window.QUIZ_REGISTRY;
-
-  const emblem = document.getElementById("cosmosEmblem");
-  if (emblem && prefs) emblem.innerHTML = prefs.ICONS.blackHole;
 
   const themeBtn = document.getElementById("cosmosThemeBtn");
   if (themeBtn && prefs) {
@@ -128,8 +125,8 @@
   function getStarPalette() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      rgb: cs.getPropertyValue("--star-rgb").trim() || "140, 102, 74",
-      maxAlpha: parseFloat(cs.getPropertyValue("--star-alpha-max")) || 0.24
+      rgb: cs.getPropertyValue("--star-rgb").trim() || "24, 24, 27",
+      maxAlpha: parseFloat(cs.getPropertyValue("--star-alpha-max")) || 0.16
     };
   }
 

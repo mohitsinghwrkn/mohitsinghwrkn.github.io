@@ -1,10 +1,9 @@
 /* ==========================================================================
-   npdev's Cosmos — Quiz Wing Registry
-   Single source of truth for tracks. Add a new entry here + file in quiz/data/.
-   Bump `version` whenever updating questions, images, or CSS to refresh cache.
+   npdev's Cosmos — Quiz Wing Registry (Final v8)
+   Single source of truth for tracks and cache version.
    ========================================================================== */
 window.QUIZ_REGISTRY = {
-  version: "20261225g",
+  version: "20261226v8",
   brand: "npdev's Cosmos",
   wingTitle: "Quiz Wing",
   defaultTrack: "junior",
